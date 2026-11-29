@@ -3,5 +3,5 @@
 #   ./gen.sh [--seed 2026]
 set -euo pipefail
 cd "$(dirname "$0")"
-java tools/Gen.java --seed 2026 --out ../data "$@"
+java tools/src/Gen.java --seed 2026 --out ../data "$@"
 sha256sum ../data/schedule.bin

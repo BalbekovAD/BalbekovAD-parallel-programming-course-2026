@@ -1,1 +1,5 @@
-/lab2/student-java/build/
+# Kotlin Toolchain build artifacts
+build/
+
+# IntelliJ IDEA
+.idea/

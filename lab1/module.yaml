@@ -1,7 +1,7 @@
 product: jvm/app
 settings:
   kotlin:
-    serialization: json
+    serialization: enabled
 repositories:
   - "https://packages.jetbrains.team/maven/p/kds/kotlin-ds-maven"
 dependencies:

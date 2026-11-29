@@ -22,7 +22,6 @@ internal class Worker(val id: Int, scheduler: Scheduler, body: Runnable) {
         try {
             body()
         } catch (_: RunAborted) {
-            // Планировщик завершает прогон и будит оставшиеся потоки.
         } catch (error: Throwable) {
             failure = error
         } finally {

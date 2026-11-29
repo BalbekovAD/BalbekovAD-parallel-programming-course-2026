@@ -72,7 +72,6 @@ class Dfs(private val bound: Int) : Strategy {
 
     /** Выбрать следующий путь; false — дерево обойдено.  */
     override fun endRun(): Boolean {
-        // A completed/deadlocked run has no decisions beyond its actual length.
         path.subList(position, path.size).clear()
         while (path.isNotEmpty()) {
             val decision = path.last()

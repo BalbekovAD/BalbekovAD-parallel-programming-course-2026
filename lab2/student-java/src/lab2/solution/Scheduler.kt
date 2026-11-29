@@ -45,7 +45,6 @@ class Scheduler {
 
     internal val semaphore = Semaphore(0)
 
-    // Вызывается после подтверждения через семафор: все живые потоки уже на паузе.
     private fun collectFreeWorkers(): List<Int> = workers.filter {
         val waitsFreeLock = (it.waitingLock?.owner ?: -1) == -1
         val waitsTrueCondition = it.waitingCondition?.invoke() ?: true
@@ -65,7 +64,6 @@ class Scheduler {
 
     fun wakeUp() = semaphore.release()
 
-    // Каждая общая операция сама делает одну паузу перед выполнением.
     internal fun pause(worker: Worker) {
         ensureActive()
         wakeUp()
