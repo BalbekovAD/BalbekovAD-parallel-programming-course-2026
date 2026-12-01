@@ -1,6 +1,7 @@
 # Airline mock (Java) on 127.0.0.1:7700. Leave it running in a separate terminal.
 #   .\run-mock.ps1 [--port 7700] [--airlines ../data/airlines.conf]
-# Kotlin Toolchain builds it as the mock module, which depends on student-java, so your code must compile.
+#   .\run-mock.ps1 --platform-io true   # Work around stalled virtual-thread sockets on Windows.
+# Kotlin Toolchain builds it as the mock module, which depends on lab3-java, so your code must compile.
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\_common.ps1"
 $appArgs = @(Join-ListArgs $args)

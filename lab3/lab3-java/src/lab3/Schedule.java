@@ -1,5 +1,8 @@
 package lab3;
 
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
 import java.io.IOException;
 import java.nio.ByteOrder;
 import java.nio.MappedByteBuffer;
@@ -44,7 +47,7 @@ public final class Schedule {
         recordsStart = p;
     }
 
-    public static Schedule open(Path file) throws IOException {
+    public static @NotNull Schedule open(@NotNull Path file) throws IOException {
         try (FileChannel ch = FileChannel.open(file, StandardOpenOption.READ)) {
             return new Schedule(ch.map(FileChannel.MapMode.READ_ONLY, 0, ch.size()));
         }
@@ -60,14 +63,14 @@ public final class Schedule {
     public int flightNo(int flightId) { return b.getShort(at(flightId) + 14) & 0xFFFF; }
     public int price(int flightId) { return b.getInt(at(flightId) + 16); }
 
-    public String airportCode(int id) { return airports[id]; }
-    public String airlineCode(int id) { return airlines[id]; }
-    /** @return id or -1 */
-    public int airportId(String code) { return airportIds.getOrDefault(code, -1); }
-    /** @return id or -1 */
-    public int airlineId(String code) { return airlineIds.getOrDefault(code, -1); }
+    public @NotNull String airportCode(int id) { return airports[id]; }
+    public @NotNull String airlineCode(int id) { return airlines[id]; }
+    /** @return the ID, or -1 for an unknown or null code */
+    public int airportId(@Nullable String code) { return airportIds.getOrDefault(code, -1); }
+    /** @return the ID, or -1 for an unknown or null code */
+    public int airlineId(@Nullable String code) { return airlineIds.getOrDefault(code, -1); }
 
-    public Flight flight(int flightId) {
+    public @NotNull Flight flight(int flightId) {
         return new Flight(flightId, airlines[airline(flightId)], airports[from(flightId)], airports[to(flightId)],
                 dep(flightId), arr(flightId), price(flightId));
     }

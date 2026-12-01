@@ -39,13 +39,15 @@ public final class Mock {
     /** sorted (segmentKey << 24 | flightId) */
     final long[] index;
     final ScheduledThreadPoolExecutor timer;
+    final ThreadFactory connectionThreads;
     final ConcurrentHashMap<Long, SearchState> searches = new ConcurrentHashMap<>();
     final AtomicLong total = new AtomicLong(), ok = new AtomicLong(), err = new AtomicLong(), limit = new AtomicLong(),
             cancelled = new AtomicLong(), orphans = new AtomicLong(), dones = new AtomicLong(), bad = new AtomicLong();
 
-    Mock(Schedule sch, Airline[] byId) {
+    Mock(Schedule sch, Airline[] byId, ThreadFactory connectionThreads) {
         this.sch = sch;
         this.airlines = byId;
+        this.connectionThreads = connectionThreads;
         inFlight = new AtomicInteger[byId.length];
         maxInFlight = new AtomicInteger[byId.length];
         for (int i = 0; i < byId.length; i++) { inFlight[i] = new AtomicInteger(); maxInFlight[i] = new AtomicInteger(); }
@@ -236,7 +238,8 @@ public final class Mock {
         }
 
         void readLoop() {
-            Thread writer = Thread.ofVirtual().start(this::writeLoop);
+            Thread writer = connectionThreads.newThread(this::writeLoop);
+            writer.start();
             try (BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream(), StandardCharsets.US_ASCII), 1 << 16)) {
                 String line;
                 while ((line = in.readLine()) != null) {
@@ -290,7 +293,11 @@ public final class Mock {
         for (int i = 0; i + 1 < args.length; i += 2) a.put(args[i], args[i + 1]);
         long t0 = System.nanoTime();
         Schedule s = Schedule.open(Path.of(a.get("--schedule")));
-        Mock m = new Mock(s, loadAirlines(Path.of(a.get("--airlines")), s));
+        boolean platformIo = Boolean.parseBoolean(a.getOrDefault("--platform-io", "false"));
+        ThreadFactory connectionThreads = platformIo
+                ? Thread.ofPlatform().daemon().name("mock-connection-", 0).factory()
+                : Thread.ofVirtual().name("mock-connection-", 0).factory();
+        Mock m = new Mock(s, loadAirlines(Path.of(a.get("--airlines")), s), connectionThreads);
         int port = Integer.parseInt(a.get("--port"));
         try (ServerSocket ss = new ServerSocket()) {
             ss.setReuseAddress(true);
@@ -300,7 +307,7 @@ public final class Mock {
             while (true) {
                 Socket c = ss.accept();
                 c.setTcpNoDelay(true);
-                Thread.ofVirtual().start(m.new Conn(c)::readLoop);
+                connectionThreads.newThread(m.new Conn(c)::readLoop).start();
             }
         }
     }

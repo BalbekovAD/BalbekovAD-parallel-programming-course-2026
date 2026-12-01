@@ -1,4 +1,0 @@
-# The module in this folder (student-java) is included implicitly.
-modules:
-  - mock
-  - tools

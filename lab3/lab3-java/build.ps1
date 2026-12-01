@@ -2,6 +2,6 @@
 $ErrorActionPreference = 'Stop'
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    & .\kotlin.bat build "--project-dir=$PSScriptRoot" -m student-java
+    & .\kotlin.bat build "--project-dir=$PSScriptRoot" -m lab3-java
     exit $LASTEXITCODE
 } finally { Pop-Location }

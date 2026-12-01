@@ -8,7 +8,7 @@ if ($env:CP) { throw 'CP is not supported with Kotlin Toolchain: put the code in
 $appArgs = @(Join-ListArgs $args)
 Push-Location -LiteralPath $PSScriptRoot
 try {
-    & .\kotlin.bat run "--project-dir=$PSScriptRoot" -m student-java --main-class=lab3.Harness `
+    & .\kotlin.bat run "--project-dir=$PSScriptRoot" -m lab3-java --main-class=lab3.Harness `
         --jvm-args=-Xmx2g "--working-dir=$PSScriptRoot" '--' --data ../data @appArgs
     exit $LASTEXITCODE
 } finally { Pop-Location }
